@@ -1,84 +1,103 @@
+"use client";
+import { useCart } from "@/context/CartContext";
 import { FiX, FiTrash2, FiShoppingBag } from "react-icons/fi";
+import Image from "next/image";
 
 export default function CartDrawer({ isOpen, onClose }) {
-  // Temporary boolean to simulate empty cart.
-  // Change to false if you want to test the item list styling.
-  const isEmpty = true;
+  const { cart, removeFromCart, placeOrder, cartTotal } = useCart();
+
+  if (!isOpen) return null;
 
   return (
-    <div
-      className={`fixed inset-0 z-50 overflow-hidden transition-all duration-300 ${isOpen ? "visible" : "invisible"}`}
-    >
-      {/* Dark Overlay Background */}
+    <div className="fixed inset-0 z-50 overflow-hidden font-sans">
       <div
-        className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0"}`}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Sliding Drawer Container */}
-      <div
-        className={`absolute right-0 top-0 h-full w-full max-w-md bg-sun-black border-l border-white/10 p-6 flex flex-col justify-between shadow-2xl transition-transform duration-300 transform ${isOpen ? "translate-x-0" : "translate-x-full"}`}
-      >
-        {/* Header */}
-        <div>
-          <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
-            <h2 className="text-xl font-bold tracking-wide">
-              Your Shopping Cart
-            </h2>
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+        <div className="w-screen max-w-md bg-neutral-950 border-l border-white/5 text-white flex flex-col justify-between shadow-2xl">
+          <div className="p-6 border-b border-white/5 flex items-center justify-between">
+            <h3 className="font-serif text-lg tracking-widest uppercase text-white font-medium">
+              Your Cart
+            </h3>
             <button
               onClick={onClose}
-              className="text-2xl text-gray-400 hover:text-white transition"
+              className="text-gray-400 hover:text-white text-xl p-1 transition"
             >
               <FiX />
             </button>
           </div>
 
-          {/* Conditional Content: Empty State vs Items */}
-          {isEmpty ? (
-            <div className="flex flex-col items-center justify-center text-center p-12 text-gray-500">
-              <FiShoppingBag className="text-6xl mb-4 opacity-20" />
-              <p className="font-medium text-lg">Your cart is empty</p>
-              <p className="text-sm mt-1">
-                Looks like you haven't added anything yet.
-              </p>
-              <button
-                onClick={onClose}
-                className="mt-6 text-sun-gold font-bold hover:underline transition"
-              >
-                Start shopping
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-4 overflow-y-auto max-h-[60vh] pr-2">
-              {/* Dummy Item Example */}
-              <div className="flex gap-4 p-3 bg-neutral/10 rounded-xl border border-white/5">
-                <div className="w-16 h-16 bg-neutral rounded-lg flex-shrink-0"></div>
-                <div className="flex-1">
-                  <h4 className="font-semibold text-sm">
-                    Polarized Aviator Sunglasses
-                  </h4>
-                  <p className="text-xs text-sun-gold mt-1">$49.99</p>
-                </div>
-                <button className="text-gray-500 hover:text-red-500 transition text-lg self-center">
-                  <FiTrash2 />
-                </button>
+          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            {cart.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-3 opacity-40">
+                <FiShoppingBag className="text-4xl text-sun-gold" />
+                <p className="text-xs tracking-wider uppercase font-sans">
+                  Your shopping bag is empty.
+                </p>
               </div>
+            ) : (
+              cart.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-4 bg-white/[0.01] border border-white/5 p-3 rounded-xl"
+                >
+                  <div className="relative w-16 h-16 bg-neutral-900 rounded-lg overflow-hidden flex-shrink-0">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-white text-xs font-semibold tracking-wide truncate">
+                      {item.name}
+                    </h4>
+                    <p className="text-sun-gold text-xs font-bold mt-1">
+                      ${item.price}{" "}
+                      <span className="text-gray-500 font-normal">
+                        x {item.quantity}
+                      </span>
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => removeFromCart(item.id)}
+                    className="p-2.5 text-gray-500 hover:text-red-400 transition hover:bg-white/[0.02] rounded-lg"
+                    title="Remove item"
+                  >
+                    <FiTrash2 className="text-sm" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {cart.length > 0 && (
+            <div className="p-6 border-t border-white/5 bg-white/[0.01] space-y-4">
+              <div className="flex items-center justify-between text-sm tracking-wide">
+                <span className="text-gray-400">Total Balance Due</span>
+                <span className="text-xl font-bold font-sans text-sun-gold">
+                  ${cartTotal}
+                </span>
+              </div>
+
+              <button
+                onClick={() => {
+                  placeOrder();
+                  onClose();
+                }}
+                className="w-full py-4 bg-yellow-600 hover:bg-yellow-500
+                hover:text-sun-black hover:cursor-pointer font-bold tracking-widest text-xs uppercase rounded-xl transition-all duration-300 shadow-[0_4px_20px_rgba(218,165,32,0.15)]"
+              >
+                Proceed to Order
+              </button>
             </div>
           )}
         </div>
-
-        {/* Footer Actions (Only shown if items exist) */}
-        {!isEmpty && (
-          <div className="border-t border-white/10 pt-4 space-y-4">
-            <div className="flex justify-between font-medium">
-              <span className="text-gray-400">Subtotal:</span>
-              <span className="text-sun-gold text-lg font-bold">$49.99</span>
-            </div>
-            <button className="w-full bg-sun-gold text-black font-bold py-3 rounded-xl hover:bg-yellow-600 transition tracking-wide">
-              Proceed to Checkout
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

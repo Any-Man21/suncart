@@ -56,7 +56,7 @@ export default function SummerFeatures() {
             </h2>
 
             {/* Horizontal Icons Matrix Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+            <div className=" text-yellow-500 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
               {tips.map((tip) => (
                 <div key={tip.id} className="flex flex-col items-center group">
                   {/* Gold Linear Icon Wireframe Box */}
@@ -86,7 +86,7 @@ export default function SummerFeatures() {
               </h2>
               <Link
                 href="/products"
-                className="group flex items-center gap-1.5 text-sun-gold hover:text-white transition font-sans text-xs font-bold tracking-widest uppercase"
+                className="group flex items-center gap-1.5 text-sun-gold hover:text-green transition font-sans text-xs font-bold tracking-widest uppercase"
               >
                 View All
                 <FiArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />

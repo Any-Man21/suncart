@@ -1,62 +1,90 @@
-import products from "@/data/products.json";
+"use client";
+
+import { use } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { FiShoppingCart } from "react-icons/fi";
+import { products } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 
-// We make this an async component to handle the params Promise
-export default async function ProductDetailPage({ params }) {
-  // Await the params to get the id
-  const { id } = await params;
+export default function ProductDetailPage({ params }) {
+  const { id } = use(params);
+  const { addToCart } = useCart();
 
-  // Convert id to a number, as our JSON 'id' field is a number
-  const productId = parseInt(id);
+  const product = products.find((p) => p.id.toString() === id.toString());
 
-  // Find the product
-  const product = products.find((p) => p.id === productId);
-
+  // Product Not Found
   if (!product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-10">
-        <h1 className="text-2xl font-bold">Product not found.</h1>
-        <p className="text-gray-400 mt-2">
-          The product you are looking for does not exist.
+      <section className="flex flex-col items-center justify-center p-20 text-center">
+        <h1 className="text-4xl font-serif mb-4">PIECE NOT LOCATED</h1>
+        <p className="text-neutral-500 mb-8">
+          The item profile could not be verified.
         </p>
-      </div>
+        <Link
+          href="/products"
+          className="border border-neutral-700 px-6 py-3 rounded-lg hover:bg-neutral-900 transition"
+        >
+          ← BACK TO COLLECTION
+        </Link>
+      </section>
     );
   }
 
   return (
-    <div className="min-h-screen py-16 px-4 md:px-12 flex flex-col items-center">
-      <div className="grid md:grid-cols-2 gap-12 max-w-5xl w-full bg-neutral/5 p-8 rounded-3xl border border-white/5">
-        {/* Product Image */}
-        <div className="relative h-96 w-full">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="rounded-2xl object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        </div>
-
-        {/* Product Details */}
-        <div className="flex flex-col justify-center">
-          <span className="text-sun-gold font-bold tracking-widest uppercase text-sm">
-            {product.category}
-          </span>
-          <h1 className="text-4xl font-bold my-4">{product.name}</h1>
-          <p className="text-gray-400 mb-6">{product.description}</p>
-          <div className="flex items-center gap-4 mb-8">
-            <span className="text-3xl font-bold text-sun-gold">
-              ${product.price}
+    // REMOVED <main>. Using <div> instead.
+    <div className="w-full bg-black text-white">
+      <section className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 py-10 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-start">
+          {/* Product Image */}
+          <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-neutral-900">
+            <span className="absolute top-4 left-4 z-10 bg-amber-700 text-white text-xs font-bold px-3 py-1 rounded uppercase tracking-wider">
+              Hot
             </span>
-            <span className="bg-white/10 px-3 py-1 rounded-full text-sm">
-              ⭐ {product.rating}
-            </span>
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
           </div>
-          <button className="btn bg-sun-gold text-black w-full text-lg font-bold hover:bg-yellow-600 border-none">
-            Add to Cart
-          </button>
+
+          {/* Product Details */}
+          <div className="flex flex-col justify-start">
+            <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-4">
+              {product.name}
+            </h1>
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-amber-500">★★★★★</span>
+              <span className="text-neutral-400 text-sm">
+                4.7 (128 reviews)
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 mb-8">
+              <span className="text-3xl font-bold">${product.price}</span>
+              <span className="text-lg text-neutral-500 line-through">
+                ${(product.price * 2).toFixed(2)}
+              </span>
+            </div>
+
+            <p className="text-neutral-300 leading-relaxed mb-10 max-w-xl">
+              {product.description ||
+                "Classic premium design with high-quality materials."}
+            </p>
+
+            <button
+              onClick={() => addToCart(product, 1)}
+              className="w-full md:w-fit bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white font-bold px-8 py-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
+            >
+              <FiShoppingCart size={20} />
+              ADD TO CART
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,25 +1,31 @@
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-import AnnouncementMarquee from "@/components/AnnouncementMarquee";
-import Footer from "@/components/Footer";
+import Footer from "@/components/Footer"; // Ensure this is imported
+import { CartProvider } from "@/context/CartContext";
 
 export const metadata = {
-  title: "SunCart | Summer Essentials",
-  description: "Modern summer eCommerce platform",
+  title: "SunCart — Luxury Summer Storefront",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark">
-      <body className="min-h-screen flex flex-col bg-sun-black text-white">
-        <AnnouncementMarquee />
-        <Navbar />
-        
-        {/* Main Content Area */}
-        <main className="flex-grow">
-          {children}
-        </main>
-        
+    <html lang="en" className="h-full">
+      {/* min-h-dvh: Sets exact screen height (mobile friendly)
+        flex flex-col: Allows us to pin the footer
+      */}
+      <body className="bg-[#0A0A0A] min-h-dvh flex flex-col antialiased">
+        <CartProvider>
+          <Navbar />
+          
+          {/* flex-grow: Forces this area to take up all remaining space 
+            between the Navbar and the Footer.
+          */}
+          <main className="flex-grow w-full">
+            {children}
+          </main>
+          
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );

@@ -1,27 +1,36 @@
 @import "tailwindcss";
 @plugin "daisyui";
-
-/* Define your custom theme colors globally */
-@theme {
-  --color-sun-black: #0A0A0A;
-  --color-sun-gold: #FFD700;
-}
-
-/* Base resets */
+@import "animate.css"
+/* Keep your original body styles */
 body {
-  background-color: var(--color-sun-black);
+  background-color: #0A0A0A;
   color: white;
-  font-family: sans-serif;
-  margin: 0;
-  padding: 0;
+  overflow-x: hidden; /* Keep this */
 }
 
-/* Custom Animation for Marquee */
-@keyframes marquee {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+/* Add ONLY this to hide the vertical scrollbar if it persists */
+html, body {
+  height: 100%;
+  overflow-y: auto; /* Change to 'hidden' if you want it GONE forever */
 }
 
-.animate-marquee {
-  animation: marquee 20s linear infinite;
+@layer base {
+  /* This automatically makes your h1 and h2 tags golden yellow */
+  h1, h2 {
+    color: #d97706; /* This is amber-600 - the hex code for your golden yellow */
+  }
+
+  /* If you want all links to be gold by default */
+  a {
+    color: #d97706;
+  }
+}
+
+@layer utilities {
+  .text-brand-gold {
+    @apply text-amber-500;
+  }
+  .icon-glow {
+    @apply text-amber-500 drop-shadow-[0_0_8px_rgba(217,119,6,0.4)];
+  }
 }

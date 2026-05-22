@@ -2,7 +2,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import ProductCard from "@/components/ProductCard";
 import SummerTips from "@/components/SummerTips";
-import products from "@/data/products.json";
+import { products } from "@/data/products";// Default import matches the export above
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
@@ -41,7 +41,7 @@ export default function Home() {
 
       {/* 3. COMBINED SIDE-BY-SIDE SUMMER TIPS & BRAND MTRX */}
       <SummerTips />
-      <Footer />
+      
     </main>
     
   );

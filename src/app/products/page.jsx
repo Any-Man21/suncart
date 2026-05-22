@@ -1,26 +1,36 @@
+"use client";
+import { products } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
-import Footer from "@/components/Footer";
-import products from "@/data/products.json";
+import { useTransition, animated } from "@react-spring/web";
 
 export default function ProductsPage() {
-  return (
-    <div className="min-h-screen flex flex-col justify-between">
-      <main className="py-12 px-4 md:px-12">
-        <div className="mb-10 text-center sm:text-left">
-          <h1 className="text-4xl font-bold mb-2">Summer Marketplace</h1>
-          <p className="text-gray-400">
-            Browse through our curated catalog of summer essentials.
-          </p>
-        </div>
+  // Configure a cascading physics stagger effect for your imported data
+  const transitions = useTransition(products || [], {
+    keys: (item) => item.id,
+    from: { opacity: 0, transform: "scale(0.92) translateY(40px)" },
+    enter: { opacity: 1, transform: "scale(1) translateY(0px)" },
+    leave: { opacity: 0, transform: "scale(0.92) translateY(40px)" },
+    trail: 60, // Delays the entry of each card by 60ms for a wave effect
+    config: { mass: 1, tension: 240, friction: 24 }, // Sharp, responsive spring snap
+  });
 
-        {/* 12-Product Responsive Layout Display Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </main>
-      <Footer />
+  if (!products || products.length === 0) {
+    return <div className="text-white p-20">Loading...</div>;
+  }
+
+  return (
+    <div className="bg-black text-white p-10 min-h-screen">
+      <h1 className="text-3xl font-bold mb-8">Our Collection</h1>
+
+      {/* Grid Layout Container */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {transitions((style, item) => (
+          /* Wrap your custom ProductCard component with an animated div node */
+          <animated.div style={style}>
+            <ProductCard product={item} />
+          </animated.div>
+        ))}
+      </div>
     </div>
   );
 }

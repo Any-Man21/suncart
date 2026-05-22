@@ -1,23 +1,31 @@
 "use client";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { FiShoppingCart, FiSearch, FiMenu, FiCrosshair } from "react-icons/fi";
+import {
+  FiShoppingCart,
+  FiSearch,
+  FiMenu,
+  FiCrosshair,
+  FiUser,
+} from "react-icons/fi";
 import Link from "next/link";
 import Image from "next/image";
 import CartDrawer from "./CartDrawer";
 import MobileMenu from "./MobileMenu";
+import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname(); // Tracks current route path in real-time
+  const pathname = usePathname();
+
+  const { cartCount } = useCart();
 
   return (
     <>
       <nav className="bg-sun-black/95 backdrop-blur-md sticky top-0 z-40 px-6 md:px-12 py-3 border-b border-white/5 flex items-center justify-between">
-        {/* LEFT SECTION: Hamburger Menu & Logo Layout */}
+        {/* LEFT SECTION: Hamburger Menu & Logo */}
         <div className="flex items-center gap-4">
-          {/* Mobile Hamburger Menu button */}
           <button
             onClick={() => setIsMenuOpen(true)}
             className="text-2xl text-white md:hidden hover:text-sun-gold transition p-1"
@@ -25,9 +33,7 @@ export default function Navbar() {
             <FiMenu />
           </button>
 
-          {/* Premium Branded SunCart Logo Frame */}
           <Link href="/" className="flex items-center gap-3 group">
-            {/* Custom SVG Stylized Sun Motif Logo */}
             <svg
               className="w-8 h-8 text-sun-gold transform group-hover:rotate-45 transition-transform duration-500"
               viewBox="0 0 24 24"
@@ -53,9 +59,8 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* CENTER SECTION: Desktop Menu Links (Dynamic Line Shifting) */}
+        {/* CENTER SECTION: Desktop Menu Links */}
         <div className="hidden md:flex items-center gap-8 font-sans text-sm tracking-wide">
-          {/* HOME COMPONENT LINK */}
           <Link
             href="/"
             className={`font-sans relative pb-2 transition-all duration-300 ${
@@ -66,8 +71,6 @@ export default function Navbar() {
           >
             Home
           </Link>
-
-          {/* PRODUCTS COMPONENT LINK */}
           <Link
             href="/products"
             className={`font-sans relative pb-2 transition-all duration-300 ${
@@ -78,8 +81,6 @@ export default function Navbar() {
           >
             Products
           </Link>
-
-          {/* MY PROFILE COMPONENT LINK */}
           <Link
             href="/profile"
             className={`font-sans relative pb-2 transition-all duration-300 ${
@@ -92,9 +93,8 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* RIGHT SECTION: Search Bar Capsule, Cart Counter, & Profile Avatar */}
+        {/* RIGHT SECTION: Search, Cart, Register, & Profile */}
         <div className="flex items-center gap-6">
-          {/* Custom Mapped Product Search Field */}
           <div className="hidden lg:flex items-center bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 w-72 transition-all focus-within:border-sun-gold/50 focus-within:bg-white/[0.05]">
             <FiSearch className="text-gray-400 text-lg mr-2 flex-shrink-0" />
             <input
@@ -104,35 +104,33 @@ export default function Navbar() {
             />
             <FiCrosshair className="text-gray-500 text-sm ml-2 cursor-pointer hover:text-sun-gold transition flex-shrink-0" />
           </div>
-
-          {/* Luxury Cart Drawer Trigger Button */}
           <button
             onClick={() => setIsCartOpen(true)}
             className="relative p-2 text-white hover:text-sun-gold transition flex-shrink-0"
           >
             <FiShoppingCart className="text-2xl" />
-            {/* Ambient-Glow Badge Accent */}
-            <span className="absolute top-0 right-0 transform translate-x-1 -translate-y-0.5 bg-amber-500 text-black text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.6)]">
-              3
-            </span>
+            {cartCount > 0 && (
+              <span className="absolute top-0 right-0 transform translate-x-1 -translate-y-0.5 bg-amber-500 text-black text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.6)] animate-pulse">
+                {cartCount}
+              </span>
+            )}
           </button>
+          {/* REGISTER LINK */}
+          <Link
+            href="/register"
+            className="hidden md:block text-sm font-medium text-gray-400 hover:text-amber-500 transition"
+          >
+            Register
+          </Link>
 
-          {/* Profile Target Anchor */}
           <Link href="/profile" className="relative group flex-shrink-0">
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-white/20 group-hover:border-sun-gold transition-colors duration-300">
-              <Image
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
-                alt="User Avatar"
-                width={36}
-                height={36}
-                className="object-cover w-full h-full"
-              />
+            <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center hover:border-amber-500 transition cursor-pointer">
+              <FiUser className="text-amber-500" size={20} />
             </div>
           </Link>
         </div>
       </nav>
 
-      {/* Slide-out Drawer Component Hooks */}
       <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
