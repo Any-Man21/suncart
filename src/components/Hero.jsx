@@ -10,7 +10,7 @@ export default function Hero() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const containerRef = useRef(null);
 
-  // Original Data
+  // High-end placeholder images representing premium summer assets
   const slides = [
     {
       id: 0,
@@ -35,16 +35,16 @@ export default function Hero() {
     },
   ];
 
-  // Auto-Timer
+  // Rotate through items automatically every 3.5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 3500); // Slowed down slightly to let the user enjoy the 3D physics
+    }, 3500);
     return () => clearInterval(timer);
   }, [slides.length]);
 
   // ==========================================
-  // MASTERCLASS UPGRADE 1: 3D Mouse Parallax
+  // 3D Mouse Parallax Engine
   // ==========================================
   const [{ rotateX, rotateY, scale }, api] = useSpring(() => ({
     rotateX: 0,
@@ -73,7 +73,7 @@ export default function Hero() {
   };
 
   // ==========================================
-  // MASTERCLASS UPGRADE 2: Cinematic Transitions
+  // Cinematic Physics Transitions
   // ==========================================
   const transitions = useTransition(currentSlide, {
     key: currentSlide,
@@ -103,7 +103,7 @@ export default function Hero() {
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
         <h1
           className="text-[18vw] font-black tracking-tighter text-transparent whitespace-nowrap opacity-20"
-          style={{ WebkitTextStroke: "2px rgba(245, 158, 11, 0.5)" }} // Sun-gold outline
+          style={{ WebkitTextStroke: "2px rgba(245, 158, 11, 0.5)" }}
         >
           SUMMER SUNCART SUMMER
         </h1>
@@ -123,8 +123,8 @@ export default function Hero() {
       {/* MAIN CONTENT STAGE */}
       <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between min-h-[70vh]">
         {/* LEFT COMPONENT: Floating Glass UI Panel */}
-        <div className="w-full lg:w-1/3 flex flex-col items-start z-20 mb-12 lg:mb-0">
-          <div className="bg-white/[0.03] border border-white/10 backdrop-blur-md p-8 rounded-3xl shadow-2xl">
+        <div className="w-full lg:w-1/3 flex flex-col items-start z-20 mt-20 lg:mt-0 mb-12 lg:mb-0">
+          <div className="bg-white/[0.03] border border-white/10 backdrop-blur-md p-8 rounded-3xl shadow-2xl w-full max-w-md">
             <div className="flex items-center gap-2 text-amber-500 font-sans text-xs font-bold tracking-[0.2em] uppercase mb-6">
               <span className="relative flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
@@ -180,7 +180,7 @@ export default function Hero() {
                   />
                 </div>
                 {/* Floating Title attached to the 3D element */}
-                <div className="absolute -bottom-8 bg-black/80 backdrop-blur-md border border-white/10 px-6 py-2 rounded-full text-white font-mono text-sm tracking-widest uppercase">
+                <div className="absolute -bottom-8 bg-black/80 backdrop-blur-md border border-white/10 px-6 py-2 rounded-full text-white font-mono text-sm tracking-widest uppercase shadow-lg">
                   {slides[i].title}
                 </div>
               </animated.div>
@@ -195,7 +195,7 @@ export default function Hero() {
               <button
                 key={slide.id}
                 onClick={() => setCurrentSlide(idx)}
-                className="flex items-center gap-4 group text-right"
+                className="flex items-center gap-4 group text-right cursor-pointer"
               >
                 <div
                   className={`h-[1px] transition-all duration-500 ${
@@ -208,7 +208,7 @@ export default function Hero() {
                   className={`transition-colors duration-300 tracking-widest ${
                     currentSlide === idx
                       ? "text-amber-500 font-bold"
-                      : "text-neutral-500"
+                      : "text-neutral-500 group-hover:text-white"
                   }`}
                 >
                   0{idx + 1}
@@ -219,9 +219,9 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* BOTTOM TRUST BADGE BAR - Redesigned as a Floating Glass Pill */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-30">
-        <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+      {/* BOTTOM TRUST BADGE BAR - Mobile Responsive Fix Applied */}
+      <div className="w-full max-w-5xl z-30 mx-auto mt-12 pb-8 md:mt-0 md:pb-0 md:absolute md:bottom-6 md:left-1/2 md:-translate-x-1/2">
+        <div className="bg-black/60 md:bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl p-2 md:p-4 flex flex-col md:flex-row items-center justify-between divide-y md:divide-y-0 md:divide-x divide-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
           {[
             {
               icon: FiTruck,
@@ -237,7 +237,7 @@ export default function Hero() {
           ].map((badge, i) => (
             <div
               key={i}
-              className="flex items-center gap-4 px-6 w-full justify-center md:justify-start"
+              className="flex items-center gap-4 px-6 py-5 md:py-0 w-full justify-center md:justify-start"
             >
               <div className="text-amber-500 text-xl p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
                 <badge.icon />
