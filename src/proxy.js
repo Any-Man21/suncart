@@ -9,6 +9,7 @@ export default async function proxy(request) {
   })
 
   if (session?.user?.email) {
+    
     return NextResponse.next();
   } else {
     return NextResponse.redirect(new URL('/register', request.url))
