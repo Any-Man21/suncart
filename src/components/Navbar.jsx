@@ -13,6 +13,7 @@ import Image from "next/image";
 import CartDrawer from "./CartDrawer";
 import MobileMenu from "./MobileMenu";
 import { useCart } from "@/context/CartContext";
+import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -20,6 +21,16 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const { cartCount } = useCart();
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      callbackURL: "/login",
+    });
+  };
+
+  console.log("User Data Context Matrix:", user);
 
   return (
     <>
@@ -104,6 +115,7 @@ export default function Navbar() {
             />
             <FiCrosshair className="text-gray-500 text-sm ml-2 cursor-pointer hover:text-sun-gold transition flex-shrink-0" />
           </div>
+
           <button
             onClick={() => setIsCartOpen(true)}
             className="relative p-2 text-white hover:text-sun-gold transition flex-shrink-0"
@@ -115,23 +127,56 @@ export default function Navbar() {
               </span>
             )}
           </button>
-          {/* REGISTER LINK */}
-          <Link
-            href="/register"
-            className="hidden md:block text-sm font-medium text-gray-400 hover:text-amber-500 transition"
-          >
-            Register
-          </Link>
 
+          {/* DYNAMIC AUTHENTICATION DISPLAY NODE */}
+          <div className="hidden md:block">
+            {isPending ? (
+              "Loading..."
+            ) : user ? (
+              <span className="text-sm font-semibold text-amber-500 font-sans tracking-wide">
+                Hello, <span className="text-white">{user.name}</span>
+                <button
+                  onClick={handleSignOut}
+                  className="text-sm font-medium text-gray-400 hover:text-amber-500 bg-amber-700 p-2 rounded-full transition-colors duration-200 ml-2"
+                >
+                  Logout
+                </button>
+              </span>
+            ) : (
+              <Link
+                href="/register"
+                className="text-sm font-medium text-gray-400 hover:text-amber-500 transition-colors duration-200"
+              >
+                Register
+              </Link>
+            )}
+          </div>
+
+          {/* PROFILE AVATAR ELEMENT */}
           <Link href="/profile" className="relative group flex-shrink-0">
-            <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center hover:border-amber-500 transition cursor-pointer">
-              <FiUser className="text-amber-500" size={20} />
+            <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center hover:border-amber-500 transition cursor-pointer overflow-hidden relative">
+              {user?.image ? (
+                <Image
+                  src={user.image}
+                  alt={user.name || "User Avatar"}
+                  fill
+                  className="object-cover"
+                  sizes="40px"
+                />
+              ) : (
+                <FiUser className="text-gray-400 text-lg" />
+              )}
             </div>
           </Link>
         </div>
       </nav>
 
-      <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      {/* Synchronized state injection directly into MobileMenu drawer */}
+      <MobileMenu
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        session={session}
+      />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
   );

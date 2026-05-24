@@ -17,21 +17,29 @@ export default function RegisterPage() {
   } = useForm();
 
   const handleCredentialsSubmit = async (data) => {
-    console.log("Registering account parameters:", data);
-    const { email, password, name, photo } = data;
+    const { email, password, name, image } = data;
 
     const { data: res, error } = await authClient.signUp.email({
-      name: name, // required
-      email: email, // required
-      password: password, // required
-      image: photo,
+      name: name,
+      email: email,
+      password: password,
+      image: image || "", // Correctly passes data string to your collection
       callbackURL: "/",
     });
+
     console.log({ res, error });
+    if (error) {
+      alert(error.message);
+    }
+    if (res) {
+      alert("Registration successful!");
+    }
   };
 
-  const handleGoogleLogin = () => {
-    console.log("OAuth Triggered via: google");
+  const handleGoogleLogin = async () => {
+    const data = await authClient.signIn.social({
+      provider: "google",
+    });
   };
 
   return (
@@ -45,7 +53,6 @@ export default function RegisterPage() {
         {/* Suncart Header System */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="flex items-center gap-2 mb-4">
-            {/* Minimalist Sun Logo Asset */}
             <svg
               className="w-6 h-6 text-amber-500"
               viewBox="0 0 24 24"
@@ -138,7 +145,7 @@ export default function RegisterPage() {
             <input
               type="text"
               placeholder="https://your-image-link.com/photo.jpg"
-              {...register("photoUrl", { required: "Photo URL is required" })}
+              {...register("image")}
               className="input w-full bg-[#0d0d0d] border border-white/10 rounded-xl text-sm text-white h-12 focus:outline-none focus:border-amber-500/40 transition-colors placeholder:text-gray-600"
             />
           </div>

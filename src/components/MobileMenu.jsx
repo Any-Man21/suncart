@@ -1,8 +1,20 @@
 "use client";
-import { FiX, FiUser } from "react-icons/fi";
+import { FiX, FiUser, FiLogOut } from "react-icons/fi";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function MobileMenu({ isOpen, onClose, session }) {
+  const user = session?.user;
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      callbackURL: "/login",
+    });
+    onClose(); // Close the drawer upon successful sign out
+  };
+
   return (
     <div
       className={`fixed inset-0 z-50 overflow-hidden transition-all duration-300 ${isOpen ? "visible" : "invisible"}`}
@@ -56,30 +68,46 @@ export default function MobileMenu({ isOpen, onClose, session }) {
           </nav>
         </div>
 
-        {/* BOTTOM WRAPPER: Dynamic Mobile Auth Placement */}
+        {/* BOTTOM WRAPPER: Dynamic Mobile Auth & Logout Placement */}
         <div className="border-t border-white/5 pt-6 mt-auto">
-          {session ? (
-            // LOGGED IN STATE: Showcase user signature card inside drawer layout
-            <div className="flex items-center gap-4 bg-white/[0.02] border border-white/5 p-3 rounded-2xl">
-              <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 overflow-hidden flex items-center justify-center flex-shrink-0">
-                {session?.user?.image ? (
-                  <img
-                    src={session.user.image}
-                    alt={session.user.name || "Avatar"}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <FiUser className="text-amber-500" size={18} />
-                )}
+          {user ? (
+            // LOGGED IN STATE: Greetings context card + structural signature element + Logout
+            <div className="flex flex-col gap-4">
+              <span className="text-xs font-semibold text-amber-500 tracking-wider uppercase font-sans px-1">
+                Hello,{" "}
+                <span className="text-white normal-case">{user.name}</span>
+              </span>
+
+              <div className="flex items-center gap-4 bg-white/[0.02] border border-white/5 p-3 rounded-2xl">
+                <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 overflow-hidden flex items-center justify-center flex-shrink-0 relative">
+                  {user.image ? (
+                    <img
+                      src={user.image}
+                      alt={user.name || "Avatar"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FiUser className="text-amber-500" size={18} />
+                  )}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-white text-sm font-bold tracking-wide truncate">
+                    {user.name}
+                  </span>
+                  <span className="text-gray-500 text-[10px] font-mono tracking-tight truncate">
+                    {user.email}
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-white text-sm font-bold tracking-wide truncate">
-                  {session?.user?.name}
-                </span>
-                <span className="text-gray-500 text-[10px] font-mono tracking-tight truncate">
-                  {session?.user?.email}
-                </span>
-              </div>
+
+              {/* Mobile Logout Option */}
+              <button
+                onClick={handleSignOut}
+                className="w-full mt-2 flex items-center justify-center gap-2 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-500 font-bold py-3 rounded-xl transition-all text-xs tracking-widest uppercase font-sans"
+              >
+                <FiLogOut className="text-sm" />
+                Logout
+              </button>
             </div>
           ) : (
             // LOGGED OUT STATE: Split navigation buttons pointing directly to authentication screens

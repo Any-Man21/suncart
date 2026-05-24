@@ -1,11 +1,33 @@
 "use client";
 import { useCart } from "@/context/CartContext";
-import { useSpring, animated } from "@react-spring/web"; // Step 3.1
+import { useSpring, animated } from "@react-spring/web";
+import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
+import { FiUser } from "react-icons/fi";
+import Link from "next/link"; // Imported for routing
 
 export default function ProfilePage() {
   const { orders } = useCart();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
 
-  // Step 3.2: Physics configuration for profile card mount
+  // Helper logic to parse user name into short initials if image string isn't present
+  const getUserInitials = () => {
+    if (!user?.name) return "U";
+    const nameParts = user.name.split(" ");
+    if (nameParts.length > 1) {
+      return `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase();
+    }
+    return user.name.slice(0, 2).toUpperCase();
+  };
+
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      callbackURL: "/login",
+    });
+  };
+
+  // Physics configuration for profile card mount
   const cardSpring = useSpring({
     from: { opacity: 0, transform: "translateY(-30px)" },
     to: { opacity: 1, transform: "translateY(0px)" },
@@ -13,12 +35,14 @@ export default function ProfilePage() {
   });
 
   return (
-    <div className="bg-black py-12 px-6 md:px-12">
+    <div className="bg-black py-12 px-6 md:px-12 min-h-screen selection:bg-amber-500/30">
       <div className="max-w-5xl mx-auto">
         {/* Page Header */}
         <div className="mb-10">
-          <h1 className="text-4xl font-bold text-white">My Profile</h1>
-          <p className="text-neutral-500 mt-2">
+          <h1 className="text-4xl font-bold text-white tracking-tight">
+            My Profile
+          </h1>
+          <p className="text-neutral-500 mt-2 text-sm">
             Manage your account details and view your order history.
           </p>
         </div>
@@ -26,19 +50,42 @@ export default function ProfilePage() {
         <div className="grid md:grid-cols-3 gap-8">
           {/* User Card Container */}
           <div className="md:col-span-1">
-            {/* Step 3.3: Animated component wrapper */}
             <animated.div
               style={cardSpring}
-              className="bg-neutral-900 border border-neutral-800 rounded-2xl p-8 flex flex-col items-center text-center"
+              className="bg-neutral-900 border border-neutral-800 rounded-2xl p-8 flex flex-col items-center text-center sticky top-24"
             >
-              <div className="w-24 h-24 bg-amber-600 rounded-full mb-6 flex items-center justify-center text-black font-bold text-3xl">
-                JD
+              {/* Dynamic Profile Picture Element */}
+              <div className="w-24 h-24 bg-neutral-800 rounded-full mb-6 border border-neutral-700 flex items-center justify-center hover:border-amber-500 transition-colors overflow-hidden relative group">
+                {user?.image ? (
+                  <Image
+                    src={user.image}
+                    alt={user.name || "Profile Picture"}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    sizes="96px"
+                    priority
+                  />
+                ) : (
+                  <span className="text-amber-500 font-bold text-3xl tracking-wide font-sans">
+                    {getUserInitials()}
+                  </span>
+                )}
               </div>
-              <h2 className="text-xl font-bold text-white">John Doe</h2>
-              <p className="text-neutral-400 text-sm mb-6">john@example.com</p>
-              <button className="w-full border border-neutral-700 py-2 rounded-lg text-sm text-neutral-300 hover:bg-neutral-800 transition">
-                Edit Profile
-              </button>
+
+              {/* Dynamic Session Text Indicators */}
+              <h2 className="text-xl font-bold text-white tracking-wide">
+                {user?.name || "Loading parameters..."}
+              </h2>
+              <p className="text-neutral-400 text-xs mt-1 mb-6 font-mono break-all max-w-full">
+                {user?.email || "offline@session.local"}
+              </p>
+
+              {/* Functional Edit Button Link wrapper */}
+              <Link href="/profile/edit" className="w-full">
+                <button className="w-full border border-neutral-800 bg-black/20 hover:bg-neutral-800/60 border-neutral-700/50 py-2.5 rounded-xl text-xs font-semibold text-neutral-300 transition-all tracking-wider uppercase">
+                  Edit Profile
+                </button>
+              </Link>
             </animated.div>
           </div>
 
@@ -55,7 +102,7 @@ export default function ProfilePage() {
 
               {/* Dynamic Orders Rendering via Animate.css style wrapper */}
               {!orders || orders.length === 0 ? (
-                <div className="text-center py-6 border border-white/5 rounded-xl bg-white/[0.01]">
+                <div className="text-center py-8 border border-white/5 rounded-xl bg-white/[0.01]">
                   <p className="text-neutral-500 text-xs tracking-wide">
                     You have not placed any orders yet.
                   </p>
@@ -117,7 +164,7 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Rest of unchanged menus */}
+            {/* Supplemental Action Anchors */}
             {[
               {
                 title: "Shipping Addresses",
@@ -137,7 +184,10 @@ export default function ProfilePage() {
               </div>
             ))}
 
-            <button className="w-full mt-4 text-red-500 text-sm font-bold py-3 hover:text-red-400 transition">
+            <button
+              onClick={handleSignOut}
+              className="w-full mt-4 text-red-500 text-xs font-bold py-3.5 hover:text-red-400 hover:bg-red-500/5 border border-dashed border-transparent hover:border-red-500/20 rounded-xl transition-all tracking-widest uppercase"
+            >
               Sign Out
             </button>
           </div>
