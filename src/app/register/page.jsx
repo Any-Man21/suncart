@@ -5,6 +5,7 @@ import { FaGoogle } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
+import { authClient } from "@/lib/auth-client";
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,8 +16,18 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm();
 
-  const handleCredentialsSubmit = (data) => {
+  const handleCredentialsSubmit = async (data) => {
     console.log("Registering account parameters:", data);
+    const { email, password, name, photo } = data;
+
+    const { data: res, error } = await authClient.signUp.email({
+      name: name, // required
+      email: email, // required
+      password: password, // required
+      image: photo,
+      callbackURL: "/",
+    });
+    console.log({ res, error });
   };
 
   const handleGoogleLogin = () => {
