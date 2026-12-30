@@ -1,31 +1,32 @@
+import { Anybody, Instrument_Sans } from "next/font/google";
+import Shell from "@/components/layout/Shell";
+import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer"; // Ensure this is imported
-import { CartProvider } from "@/context/CartContext";
+
+const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata = {
-  title: "SunCart — Luxury Summer Storefront",
+  title: { default: "SunCart, everything for a day in the sun", template: "%s | SunCart" },
+  description: "Sunglasses, swimwear, sun care and beach gear in one bright shop. A front-end demonstration store.",
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f9fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#061a24" },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="h-full">
-      {/* min-h-dvh: Sets exact screen height (mobile friendly)
-        flex flex-col: Allows us to pin the footer
-      */}
-      <body className="bg-[#0A0A0A] min-h-dvh flex flex-col antialiased">
-        <CartProvider>
-          <Navbar />
-          
-          {/* flex-grow: Forces this area to take up all remaining space 
-            between the Navbar and the Footer.
-          */}
-          <main className="flex-grow w-full">
-            {children}
-          </main>
-          
-          <Footer />
-        </CartProvider>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link rel="preconnect" href="https://images.unsplash.com" />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <Shell>{children}</Shell>
       </body>
     </html>
   );
