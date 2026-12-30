@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SunCart
 
-## Getting Started
+A front-end demonstration of a complete summer store. There is no server or database: the bag, wishlist, orders, account and reviews are kept in the visitor's own browser.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # development
+npm run build && npm start   # production
+npm test        # pricing, catalogue and card checks
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No environment variables are needed.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## What's inside
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **181 products** in 8 categories, each with its own photograph (`src/data/catalogue.json`)
+- **3D:** a Three.js ocean with a day and night cycle, a sunglasses studio, and a CSS 3D product ring
+- **Moves everywhere:** without a graphics card the sea is a small low-resolution shader (`src/lib/water.js`) with light floating layers on top. With one, the full Three.js scene takes over. Reduced-motion settings are respected
+- **Shopping:** filters kept in the URL, search (Ctrl+K), quick view, compare, wishlist, save for later, promo codes, gift wrap, four currencies
+- **Checkout:** address, delivery, payment and review, then live tracking, receipts, cancelling and reordering
+- **Account:** order history, addresses, points and stock reminders
+- **Content:** shoppable lookbook, journal, deals, size guide, help pages and a helper chat
 
-## Learn More
+## Trying it out
 
-To learn more about Next.js, take a look at the following resources:
+Codes: `SUNNY10`, `SPLASH20`, `FREESHIP`. Test card: `4242 4242 4242 4242` with any future date. Any email works for sign-in. Passwords and full card numbers are never stored.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Folder | Holds |
+| --- | --- |
+| `src/data` | Catalogue, articles, looks, help text |
+| `src/lib` | Pricing, stores saved to localStorage, theme, validation |
+| `src/components/three` | 3D scenes |
+| `src/components/shop`, `home`, `pages`, `layout`, `ui` | Interface |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Photos are from Unsplash and are resized by its CDN.
